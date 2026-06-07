@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jivitesh Kashyap — Pipelines & Power Chords</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:       #0a0a0f;
+      --surface:  #111118;
+      --card:     #16161f;
+      --border:   #ffffff12;
+      --accent:   #00e5ff;
+      --green:    #39ff14;
+      --red:      #ff2d55;
+      --muted:    #555570;
+      --text:     #e8e8f0;
+      --mono:     'Space Mono', monospace;
+      --display:  'Bebas Neue', sans-serif;
+      --body:     'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    .cursor {
+      position: fixed; width: 12px; height: 12px;
+      background: var(--accent); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      position: fixed; width: 36px; height: 36px;
+      border: 1px solid var(--accent); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease-out, width 0.2s, height 0.2s;
+      opacity: 0.5;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0; opacity: 0.35;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--mono); font-size: 0.85rem;
+      color: var(--accent); letter-spacing: 0.05em;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em;
+      color: var(--muted); text-decoration: none; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── SECTIONS ── */
+    section { position: relative; z-index: 1; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 8rem 3rem 4rem;
+      overflow: hidden;
+    }
+    .hero-grid-bg {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 100%);
+    }
+    .hero-glow {
+      position: absolute; top: 20%; left: 50%;
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse, rgba(0,229,255,0.06) 0%, transparent 70%);
+      transform: translateX(-50%); pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-family: var(--mono); font-size: 0.78rem; color: var(--accent);
+      letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1.2rem;
+      opacity: 0; animation: fadeUp 0.6s 0.2s forwards;
+    }
+    .hero-name {
+      font-family: var(--display);
+      font-size: clamp(5rem, 14vw, 11rem);
+      line-height: 0.9; letter-spacing: 0.02em;
+      color: var(--text);
+      opacity: 0; animation: fadeUp 0.7s 0.35s forwards;
+    }
+    .hero-name span { color: var(--accent); }
+    .hero-tagline {
+      margin-top: 1.8rem;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--muted); max-width: 620px; font-weight: 300;
+      opacity: 0; animation: fadeUp 0.7s 0.5s forwards;
+    }
+    .hero-tagline em { color: var(--text); font-style: normal; font-weight: 600; }
+    .hero-sub {
+      margin-top: 0.8rem;
+      font-family: var(--mono); font-size: 0.8rem; color: var(--muted);
+      opacity: 0; animation: fadeUp 0.7s 0.65s forwards;
+    }
+    .hero-cta {
+      margin-top: 3rem; display: flex; gap: 1rem; flex-wrap: wrap;
+      opacity: 0; animation: fadeUp 0.7s 0.8s forwards;
+    }
+    .btn {
+      font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.1em;
+      text-transform: uppercase; text-decoration: none;
+      padding: 0.8rem 1.8rem; border-radius: 2px;
+      transition: all 0.2s; display: inline-block;
+    }
+    .btn-primary {
+      background: var(--accent); color: var(--bg); font-weight: 700;
+    }
+    .btn-primary:hover { background: #fff; transform: translateY(-2px); }
+    .btn-ghost {
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 3rem;
+      font-family: var(--mono); font-size: 0.7rem; color: var(--muted);
+      letter-spacing: 0.15em; text-transform: uppercase;
+      display: flex; align-items: center; gap: 0.8rem;
+      opacity: 0; animation: fadeUp 0.7s 1.2s forwards;
+    }
+    .scroll-hint::before {
+      content: ''; display: block; width: 40px; height: 1px; background: var(--muted);
+    }
+
+    /* ── ABOUT ── */
+    #about {
+      padding: 8rem 3rem;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6rem;
+      max-width: 1200px; margin: 0 auto;
+    }
+    .about-label {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--accent);
+      letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1.5rem;
+    }
+    .about-heading {
+      font-family: var(--display); font-size: clamp(3rem, 6vw, 5rem);
+      line-height: 0.95; color: var(--text); margin-bottom: 2rem;
+    }
+    .about-text { color: var(--muted); font-size: 1rem; line-height: 1.9; }
+    .about-text p + p { margin-top: 1.2rem; }
+    .about-text em { color: var(--text); font-style: normal; }
+    .about-right { padding-top: 3rem; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+    .stat-card {
+      border: 1px solid var(--border); padding: 1.5rem;
+      background: var(--card); border-radius: 4px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .stat-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .stat-num {
+      font-family: var(--display); font-size: 3rem; color: var(--accent); line-height: 1;
+    }
+    .stat-label { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em; margin-top: 0.4rem; }
+
+    /* ── PROJECTS ── */
+    #projects { padding: 8rem 3rem; background: var(--surface); }
+    .section-header { max-width: 1200px; margin: 0 auto 4rem; }
+    .section-label {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--accent);
+      letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: var(--display); font-size: clamp(3rem, 7vw, 5.5rem);
+      line-height: 0.92; color: var(--text);
+    }
+    .section-title span { color: var(--muted); }
+    .projects-grid { max-width: 1200px; margin: 0 auto; display: grid; gap: 1.5px; }
+    .project-card {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 2.5rem; display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 2rem; align-items: start;
+      transition: border-color 0.2s, background 0.2s;
+      text-decoration: none; color: inherit;
+      position: relative; overflow: hidden;
+    }
+    .project-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px; background: var(--accent);
+      transform: scaleY(0); transform-origin: bottom;
+      transition: transform 0.3s;
+    }
+    .project-card:hover { border-color: var(--accent); background: #1a1a25; }
+    .project-card:hover::before { transform: scaleY(1); }
+    .project-num {
+      font-family: var(--display); font-size: 4rem; color: var(--border);
+      line-height: 1; user-select: none; transition: color 0.2s;
+    }
+    .project-card:hover .project-num { color: var(--accent); }
+    .project-body {}
+    .project-tag {
+      font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--accent);
+      border: 1px solid var(--accent); padding: 0.2rem 0.6rem;
+      border-radius: 2px; display: inline-block; margin-bottom: 0.8rem;
+    }
+    .project-title {
+      font-family: var(--body); font-size: 1.3rem; font-weight: 600;
+      color: var(--text); margin-bottom: 0.6rem; line-height: 1.3;
+    }
+    .project-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.8; }
+    .project-stack {
+      margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.4rem;
+    }
+    .stack-tag {
+      font-family: var(--mono); font-size: 0.65rem;
+      background: var(--bg); color: var(--muted);
+      padding: 0.2rem 0.5rem; border-radius: 2px;
+    }
+    .project-arrow {
+      font-size: 1.5rem; color: var(--muted); transition: color 0.2s, transform 0.2s;
+      align-self: center;
+    }
+    .project-card:hover .project-arrow { color: var(--accent); transform: translate(4px, -4px); }
+
+    /* ── SKILLS ── */
+    #skills { padding: 8rem 3rem; max-width: 1200px; margin: 0 auto; }
+    .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 4rem; }
+    .skill-group {
+      border: 1px solid var(--border); padding: 2rem;
+      background: var(--card); border-radius: 4px;
+      transition: border-color 0.2s;
+    }
+    .skill-group:hover { border-color: var(--accent); }
+    .skill-group-title {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--accent);
+      letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 1.2rem;
+      padding-bottom: 0.8rem; border-bottom: 1px solid var(--border);
+    }
+    .skill-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .skill-pill {
+      font-family: var(--mono); font-size: 0.72rem; color: var(--text);
+      background: var(--bg); padding: 0.3rem 0.7rem; border-radius: 2px;
+      border: 1px solid var(--border); transition: all 0.2s;
+    }
+    .skill-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── BLOG ── */
+    #blog { padding: 8rem 3rem; background: var(--surface); }
+    .blog-grid { max-width: 1200px; margin: 4rem auto 0; display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+    .blog-card {
+      border: 1px solid var(--border); padding: 2rem;
+      background: var(--card); border-radius: 4px;
+      transition: border-color 0.2s, transform 0.2s;
+      cursor: pointer;
+    }
+    .blog-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+    .blog-date {
+      font-family: var(--mono); font-size: 0.65rem; color: var(--muted);
+      letter-spacing: 0.1em; margin-bottom: 1rem;
+    }
+    .blog-title {
+      font-size: 1.05rem; font-weight: 600; color: var(--text);
+      line-height: 1.4; margin-bottom: 0.8rem;
+    }
+    .blog-excerpt { font-size: 0.85rem; color: var(--muted); line-height: 1.8; }
+    .blog-read {
+      margin-top: 1.2rem; font-family: var(--mono); font-size: 0.7rem;
+      color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .blog-coming {
+      opacity: 0.4; font-family: var(--mono); font-size: 0.72rem;
+      color: var(--muted); text-align: center; padding: 1rem 0;
+    }
+
+    /* ── CONTACT ── */
+    #contact {
+      padding: 8rem 3rem; text-align: center;
+      max-width: 800px; margin: 0 auto;
+    }
+    .contact-heading {
+      font-family: var(--display); font-size: clamp(3.5rem, 9vw, 7rem);
+      line-height: 0.92; color: var(--text); margin-bottom: 1.5rem;
+    }
+    .contact-heading span { color: var(--accent); }
+    .contact-sub { color: var(--muted); font-size: 1rem; margin-bottom: 3rem; line-height: 1.9; }
+    .contact-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+    .contact-link {
+      font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted);
+      text-decoration: none; padding: 0.8rem 1.5rem;
+      border: 1px solid var(--border); border-radius: 2px;
+      transition: all 0.2s;
+    }
+    .contact-link:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border); padding: 2rem 3rem;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--mono); font-size: 0.7rem; color: var(--muted);
+    }
+    .footer-right { color: var(--accent); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── TERMINAL BLINK ── */
+    .blink { animation: blink 1s step-end infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      #about { grid-template-columns: 1fr; gap: 3rem; }
+      .skills-grid { grid-template-columns: 1fr 1fr; }
+      .blog-grid { grid-template-columns: 1fr; }
+      nav { padding: 1rem 1.5rem; }
+      #hero, #about, #projects, #skills, #blog, #contact { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .project-card { grid-template-columns: auto 1fr; }
+      .project-arrow { display: none; }
+    }
+    @media (max-width: 600px) {
+      .skills-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero-name { font-size: 4.5rem; }
+      .stat-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">jk<span style="color:var(--muted)">@bio</span><span class="blink">_</span></div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#blog">Field Notes</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-eyebrow">// bioinformatician · guitarist · probably caffeinated</div>
+    <h1 class="hero-name">JIVITESH<br /><span>KASHYAP</span></h1>
+    <p class="hero-tagline">
+      I build <em>bioinformatics pipelines</em> from scratch and play
+      <em>progressive metal</em> at 2am. Occasionally both at the same time.
+      Currently making fungi reveal their epigenomic secrets at <em>IIT Guwahati.</em>
+    </p>
+    <p class="hero-sub">
+      BSc Chemistry · Microbiology · Biotechnology &nbsp;|&nbsp;
+      CS Diploma &nbsp;|&nbsp; Maths Minor
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">See my work</a>
+      <a href="https://github.com/Jivitesh1309" target="_blank" class="btn btn-ghost">GitHub ↗</a>
+      <a href="https://linkedin.com/in/jiviteshkashyap" target="_blank" class="btn btn-ghost">LinkedIn ↗</a>
+    </div>
+    <div class="scroll-hint">scroll to explore</div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div>
+      <div class="about-label">// who is this guy</div>
+      <h2 class="about-heading">SCIENCE<br />RIFFS &<br />REPOS</h2>
+    </div>
+    <div class="about-right reveal">
+      <div class="about-text">
+        <p>
+          Hi, I'm Jivitesh — a computational biology student from Assam who somehow ended up
+          building WGBS methylation pipelines at IIT Guwahati while also being the
+          <em>co-founder, lead guitarist, and songwriter</em> of Ironveil,
+          a progressive metal band in Bengaluru.
+        </p>
+        <p>
+          I work at the intersection of <em>genomics, data science, and biology</em> —
+          equally comfortable in a wet lab running HPLC assays and at a terminal processing
+          31,000 coding sequences at midnight. I started dry lab work recently and I'm
+          <em>documenting everything here</em> so you don't have to suffer the same confusion I did.
+        </p>
+        <p>
+          Currently: finishing my BSc, interning at IIT Guwahati, writing a research paper,
+          preparing for GATE BT 2027, and trying to convince my bandmates that
+          <em>bioinformatics and metal are basically the same thing</em>
+          (both involve long pipelines and a lot of screaming).
+        </p>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-num">4</div>
+          <div class="stat-label">internships</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">2×</div>
+          <div class="stat-label">IIT Guwahati</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">31k</div>
+          <div class="stat-label">CDS analysed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">coffee consumed</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="section-header reveal">
+      <div class="section-label">// things I actually built</div>
+      <h2 class="section-title">PROJECTS<br /><span>& PIPELINES</span></h2>
+    </div>
+    <div class="projects-grid">
+
+      <a class="project-card reveal" href="https://genescope-port-al.streamlit.app" target="_blank">
+        <div class="project-num">01</div>
+        <div class="project-body">
+          <span class="project-tag">Live · Deployed</span>
+          <div class="project-title">GeneScope — Bioinformatics Web Platform</div>
+          <div class="project-desc">
+            Unified bioinformatics platform connecting live to NCBI, UniProt, and RCSB PDB simultaneously.
+            Gene search, sequence analysis, protein structure visualisation, and mutation simulation —
+            all in one place. No more tab-switching at 2am.
+          </div>
+          <div class="project-stack">
+            <span class="stack-tag">Python</span>
+            <span class="stack-tag">Streamlit</span>
+            <span class="stack-tag">Biopython</span>
+            <span class="stack-tag">Plotly</span>
+            <span class="stack-tag">3Dmol.js</span>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+      </a>
+
+      <a class="project-card reveal" href="https://github.com/Jivitesh1309" target="_blank">
+        <div class="project-num">02</div>
+        <div class="project-body">
+          <span class="project-tag">IIT Guwahati · In Progress</span>
+          <div class="project-title">Comparative DNA Methylation — 6 Fungal Species</div>
+          <div class="project-desc">
+            Complete WGBS pipeline built from scratch — raw sequencing data retrieval from NCBI
+            all the way to bisulfite alignment, methylation calling, and statistical comparison
+            across six fungal species. Aimed at publication. Fungi are surprisingly interesting
+            once you stop being afraid of them.
+          </div>
+          <div class="project-stack">
+            <span class="stack-tag">Bismark</span>
+            <span class="stack-tag">Bowtie2</span>
+            <span class="stack-tag">FastQC</span>
+            <span class="stack-tag">Trim Galore</span>
+            <span class="stack-tag">Python</span>
+            <span class="stack-tag">Linux</span>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+      </a>
+
+      <a class="project-card reveal" href="https://github.com/Jivitesh1309" target="_blank">
+        <div class="project-num">03</div>
+        <div class="project-body">
+          <span class="project-tag">IIT Guwahati · Computational Genomics</span>
+          <div class="project-title">Codon Usage Bias — 31,000 Coding Sequences</div>
+          <div class="project-desc">
+            End-to-end Python pipeline analysing evolutionary selection pressures across
+            4 model fungal species. PCA capturing 96.3% variance, Mann-Whitney U tests,
+            Benjamini-Hochberg FDR correction, Cohen's d effect sizes.
+            Built every parser from scratch. No black boxes.
+          </div>
+          <div class="project-stack">
+            <span class="stack-tag">Python</span>
+            <span class="stack-tag">scikit-learn</span>
+            <span class="stack-tag">pandas</span>
+            <span class="stack-tag">seaborn</span>
+            <span class="stack-tag">NCBI RefSeq</span>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+      </a>
+
+      <a class="project-card reveal" href="https://github.com/Jivitesh1309" target="_blank">
+        <div class="project-num">04</div>
+        <div class="project-body">
+          <span class="project-tag">Wet Lab · Jain University</span>
+          <div class="project-title">Melatonin & Gloriosa superba — Colchicine Biosynthesis</div>
+          <div class="project-desc">
+            Investigated whether exogenous melatonin could boost colchicine production
+            (yes, the gout drug worth $6-8k/gram) in the Flame Lily. Results showed
+            2.4–2.5× increase in chlorophyll and ~83–85% DPPH radical scavenging. 
+            Plants are wild.
+          </div>
+          <div class="project-stack">
+            <span class="stack-tag">HPLC</span>
+            <span class="stack-tag">UV-Vis</span>
+            <span class="stack-tag">DPPH</span>
+            <span class="stack-tag">DAB Staining</span>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="section-header reveal">
+      <div class="section-label">// tools of the trade</div>
+      <h2 class="section-title">SKILLS &<br /><span>STACK</span></h2>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-group reveal">
+        <div class="skill-group-title">// dry lab</div>
+        <div class="skill-list">
+          <span class="skill-pill">Python</span>
+          <span class="skill-pill">pandas</span>
+          <span class="skill-pill">NumPy</span>
+          <span class="skill-pill">seaborn</span>
+          <span class="skill-pill">matplotlib</span>
+          <span class="skill-pill">scikit-learn</span>
+          <span class="skill-pill">Biopython</span>
+          <span class="skill-pill">R (basics)</span>
+          <span class="skill-pill">Linux / Bash</span>
+          <span class="skill-pill">Conda</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-title">// NGS & pipelines</div>
+        <div class="skill-list">
+          <span class="skill-pill">Bismark</span>
+          <span class="skill-pill">Bowtie2</span>
+          <span class="skill-pill">FastQC</span>
+          <span class="skill-pill">Trim Galore</span>
+          <span class="skill-pill">SAMtools</span>
+          <span class="skill-pill">SRA Toolkit</span>
+          <span class="skill-pill">NCBI databases</span>
+          <span class="skill-pill">WGBS</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-title">// statistics</div>
+        <div class="skill-list">
+          <span class="skill-pill">PCA</span>
+          <span class="skill-pill">Mann-Whitney U</span>
+          <span class="skill-pill">FDR (BH)</span>
+          <span class="skill-pill">Cohen's d</span>
+          <span class="skill-pill">RSCU / ENC</span>
+          <span class="skill-pill">Biostatistics</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-title">// wet lab</div>
+        <div class="skill-list">
+          <span class="skill-pill">PCR</span>
+          <span class="skill-pill">HPLC</span>
+          <span class="skill-pill">NMR</span>
+          <span class="skill-pill">SEM</span>
+          <span class="skill-pill">UV-Vis</span>
+          <span class="skill-pill">Gel Electrophoresis</span>
+          <span class="skill-pill">DPPH Assay</span>
+          <span class="skill-pill">Antimicrobial Testing</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-title">// deploy & build</div>
+        <div class="skill-list">
+          <span class="skill-pill">Streamlit</span>
+          <span class="skill-pill">GitHub Pages</span>
+          <span class="skill-pill">Plotly</span>
+          <span class="skill-pill">3Dmol.js</span>
+          <span class="skill-pill">Git</span>
+        </div>
+      </div>
+      <div class="skill-group reveal">
+        <div class="skill-group-title">// compliance & languages</div>
+        <div class="skill-list">
+          <span class="skill-pill">GLP</span>
+          <span class="skill-pill">GMP</span>
+          <span class="skill-pill">GCP</span>
+          <span class="skill-pill">Assamese</span>
+          <span class="skill-pill">English</span>
+          <span class="skill-pill">Hindi</span>
+          <span class="skill-pill">Bengali</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIELD NOTES / BLOG -->
+  <section id="blog">
+    <div class="section-header reveal">
+      <div class="section-label">// thinking out loud</div>
+      <h2 class="section-title">FIELD<br /><span>NOTES</span></h2>
+      <p style="color:var(--muted); margin-top:1.2rem; font-size:0.95rem; max-width:560px;">
+        Where I document pipelines, explain bioinformatics concepts for humans,
+        and occasionally complain about dependency conflicts.
+        No paywalls. No fluff. Just notes from the bench and the terminal.
+      </p>
+    </div>
+    <div class="blog-grid">
+      <div class="blog-card reveal">
+        <div class="blog-date">Coming soon</div>
+        <div class="blog-title">How I Built a WGBS Pipeline From Scratch (And What Broke First)</div>
+        <div class="blog-excerpt">A brutally honest walkthrough of building a bisulfite sequencing pipeline at IIT Guwahati — tools, errors, and the moment Bismark finally worked at 1am.</div>
+        <div class="blog-read">// in progress →</div>
+      </div>
+      <div class="blog-card reveal">
+        <div class="blog-date">Coming soon</div>
+        <div class="blog-title">What Is Codon Usage Bias and Why Should You Care?</div>
+        <div class="blog-excerpt">A plain-language explanation of why genomes don't use synonymous codons equally, and how I analysed this across 31,000 fungal sequences using Python.</div>
+        <div class="blog-read">// in progress →</div>
+      </div>
+      <div class="blog-card reveal">
+        <div class="blog-date">Coming soon</div>
+        <div class="blog-title">Switching from Wet Lab to Dry Lab: A Realistic Roadmap</div>
+        <div class="blog-excerpt">Not the polished version. The real one — what I actually learned, what took longer than expected, and what I wish someone had told me before I opened a terminal for the first time.</div>
+        <div class="blog-read">// in progress →</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="reveal">
+      <div class="section-label" style="text-align:center">// let's connect</div>
+      <h2 class="contact-heading">LET'S<br /><span>TALK</span></h2>
+      <p class="contact-sub">
+        Whether you're a recruiter, a fellow bioinformatics nerd, someone switching from wet to dry lab,
+        or just curious what progressive metal sounds like — my inbox is open.<br />
+        I reply. I promise.
+      </p>
+      <div class="contact-links">
+        <a class="contact-link" href="mailto:jiviteshkashyap15@gmail.com">Email ↗</a>
+        <a class="contact-link" href="https://linkedin.com/in/jiviteshkashyap" target="_blank">LinkedIn ↗</a>
+        <a class="contact-link" href="https://github.com/Jivitesh1309" target="_blank">GitHub ↗</a>
+        <a class="contact-link" href="https://genescope-port-al.streamlit.app" target="_blank">GeneScope ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2026 Jivitesh Kashyap — Built with too much coffee</span>
+    <span class="footer-right">Pipelines & Power Chords 🎸</span>
+  </footer>
+
+  <script>
+    // cursor
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    (function loop() {
+      rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+      ring.style.left   = rx + 'px'; ring.style.top   = ry + 'px';
+      requestAnimationFrame(loop);
+    })();
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.width = '6px'; cursor.style.height = '6px'; ring.style.width = '52px'; ring.style.height = '52px'; });
+      el.addEventListener('mouseleave', () => { cursor.style.width = '12px'; cursor.style.height = '12px'; ring.style.width = '36px'; ring.style.height = '36px'; });
+    });
+
+    // scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
